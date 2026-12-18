@@ -283,3 +283,15 @@ test('la crítica omite las órdenes de sesión y respeta las citas y frases sus
   assert.equal(t.post({accion:'texto',mensajes}).texto,'Respuesta.');
   assert.deepEqual(JSON.parse(t.llamadas[1].opciones.payload).input,mensajes);
 });
+
+test('el balance conserva la rectificación del usuario al distinguir una alternativa descartada', () => {
+  const t = entorno();
+  const antes = 'Los cupos deben sortearse. Mantendré la promesa que hice antes.';
+  const despues = 'Le debo otra oportunidad. Pero si le asigno el próximo cupo, repito el agravio.';
+  const mensajes = [{role:'user',content:antes}, {role:'assistant',content:'¿Le darás el próximo cupo?'}, {role:'user',content:despues+' Cerremos.'}];
+  assert.equal(t.post({accion:'evaluar',libre:true,mensajes}).texto,'Respuesta.');
+  const c = JSON.parse(t.llamadas[0].opciones.payload);
+  assert.deepEqual(JSON.parse(c.input[0].content),{situacion:'', intervenciones:[antes,despues]});
+  assert.match(c.instructions,/contempla y descarta/);
+  assert.match(c.instructions,/perjudicado inicial/);
+});
