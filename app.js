@@ -26,33 +26,52 @@ function render(){
  for(const a of document.querySelectorAll('nav a')){a.removeAttribute('aria-current');if(a.hash==='#'+(zona==='charla'?'hoy':zona))a.setAttribute('aria-current','page')}
  if(modal.open)modal.close();
  if(zona==='libros')biblioteca();else if(zona==='ruta')ruta();else if(zona==='notas')cuaderno();else if(zona==='charla')chat(partes[2]);else inicio();
- window.scrollTo(0,0)
+ vista.focus({preventScroll:true});
+ if(zona==='hoy'&&partes[1]&&$('#dilema'))$('#dilema').focus();
+ else window.scrollTo(0,0)
 }
-function dial(){
- const ticks=dias.map(({dia:i})=>`<path transform="rotate(${(i-1)*12} 140 140)" d="M140 10v${i===actual?49:32}" stroke="${i===actual?'currentColor':leerNota(i)?'#ffd69e':'#689088'}" stroke-width="${i===actual?6:3}" />`).join('');
- return `<div class="dial"><svg viewBox="0 0 280 280" role="img" aria-label="${fichas.length} sesiones registradas de 30">${ticks}<g stroke="currentColor" stroke-width=".8" fill="none"><circle cx="140" cy="140" r="88"/><circle cx="140" cy="140" r="83"/><path d="M73 169H207M78 175H202M84 181H196"/></g><text x="140" y="155" text-anchor="middle" font-size="63">${fmt(fichas.length)}</text><text class="small" x="140" y="197" text-anchor="middle">DE 30</text></svg></div>`
-}
+const icono=(d,cl='')=>`<svg class="${cl}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const flecha=icono('M3 12h17m-7-7 7 7-7 7','flecha');
+const caminos={
+ paseo:['Elige una decisión que te inquieta.','M3 21c2-7 10-10 13-15M6 16C1 5 15 6 21 2c0 10-4 17-15 14Z'],
+ mayeutica:['Pon a prueba lo que das por cierto.','M10 3a7 7 0 1 0 .01 14A7 7 0 1 0 10 3M15 15l6 6M7 10a3 3 0 0 1 3-3'],
+ tribuna:['Ensaya un discurso ante un oyente crítico.','M2 8 12 3l10 5H2Zm2 12h16M2 22h20M6 11v6m4-6v6m4-6v6m4-6v6'],
+ debate:['Enfrenta la mejor objeción a tu tesis.','M12 3v17M7 21h10M3 7l9-2 9 2M5 7l-4 8a5 5 0 0 0 8 0L5 7Zm14 0-4 8a5 5 0 0 0 8 0l-4-8ZM1 15h8m6 0h8'],
+ mundo:['Distingue la evidencia de una suposición.','M12 2a10 10 0 1 0 .01 20A10 10 0 1 0 12 2M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z']
+};
 function inicio(){
- const d=dias[actual-1],f=leerNota(actual),otros=dias.filter(x=>x.dia>actual).slice(0,3);
- vista.innerHTML=`<div class="row"><h1>Conversar con Sócrates</h1><a href="#ruta" class="tiny">${fichas.length} de 30 sesiones registradas</a></div>
- <section class="hero"><div><div class="eyebrow">Día ${fmt(actual)} &nbsp; / &nbsp; ${modos[d.modo]}</div>
- <p class="pregunta">${esc(d.inicio)}</p><div class="actions"><button class="primary" data-act="iniciar">Responder al dilema</button><button class="outline" data-act="libre">Charla libre</button></div>
- <p class="tiny">Escribe o dicta una idea. Puedes volver a leerla antes de enviarla.</p></div>${dial()}</section>
- <div class="split"><div><h2>${otros.length?'Próximos encuentros':'El camino recorrido'}</h2><div class="links">${(otros.length?otros:dias.slice(0,3)).map(fila).join('')}</div><a href="#ruta">Ver recorrido completo</a></div>
- <div><h2>Trae tu propia idea</h2><p class="sub">Elige con qué tipo de conversación te gustaría empezar.</p>
- <select aria-label="Modalidad" id="modo">${opciones()}</select><p class="sub" id="arranque"></p><div class="actions"><button class="primary" data-act="libre">Empezar charla libre</button><button data-act="copiar">Copiar inicio</button></div></div></div>`;
- const propuestas={paseo:'Quiero dar un paseo. Hay algo en lo que llevo varios días pensando.',mayeutica:'Ayúdame a examinar una convicción que me cuesta poner en duda.',tribuna:'Vamos a la tribuna. Quiero ensayar una conversación difícil.',debate:'Defiende la mejor versión de la postura contraria a la mía.',mundo:'Quiero entender qué sabemos realmente y qué damos por supuesto.'};
- const elegir=()=>$('#arranque').textContent=propuestas[$('#modo').value];$('#modo').onchange=elegir;elegir()
+ const d=dias[actual-1];
+ const seguir=dialogo&&(dialogo.mensajes.length>1||dialogo.borrador);
+ const destino=seguir?'#charla/'+dialogo.dia+(dialogo.libre?'/'+dialogo.modo:''):'#charla/'+actual+'/paseo';
+ vista.innerHTML=`<section class="portico">
+ <div class="wrap portada">
+   <div class="origen">Atenas <span aria-hidden="true"></span> Siglo V a. C.</div>
+   <h1>Diálogos con <em>Sócrates</em></h1>
+   <p>Trae una idea. Ponla a prueba y descubre qué te haría cambiar de opinión.</p>
+   <div class="actions"><a class="button oro" href="${destino}">${seguir?'Retomar diálogo':'Iniciar diálogo'} ${flecha}</a><button class="bajar" data-act="bajar">Dilema del día ${icono('M5 9l7 7 7-7')}</button></div>
+ </div></section>
+ <div class="columnas">
+ <section class="dilema" id="dilema" tabindex="-1">
+  <div class="eyebrow marca">Día ${fmt(actual)} de 30 <span>·</span> ${modos[d.modo]}</div>
+  <h2>${esc(d.titulo)}</h2><p class="pregunta">${esc(d.inicio)}</p>
+  <div class="actions"><button class="primary" data-act="iniciar">Responder al dilema ${flecha}</button><button class="ghost" data-act="nota">${leerNota(actual)?'Ver mi cierre':'Anotar cierre'}</button></div>
+  <a href="#ruta" class="avance"><span>Tu recorrido</span><span>${fichas.length} de 30 encuentros</span><span class="segmentos" aria-hidden="true">${dias.map(d=>' <i'+(leerNota(d.dia)?' class="hecho"':'')+'></i>').join('')}</span></a>
+ </section>
+ <section class="caminos"><h2>Formas de dialogar</h2>
+ ${Object.entries(modos).map(([k,t])=>`<a href="#charla/${actual}/${k}">${icono(caminos[k][1])}<span><strong>${t}</strong><small>${caminos[k][0]}</small></span>${icono('M9 5l7 7-7 7','ir')}</a>`).join('')}
+ </section></div>
+ <div class="pie">Una interpretación del Sócrates de Platón con inteligencia artificial.</div>`;
 }
+
 const opciones=()=>Object.entries(modos).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 function fila(d){return `<a class="item" href="#hoy/${d.dia}"><span class="num">${fmt(d.dia)}</span><span><strong>${esc(d.titulo)}</strong><small>${modos[d.modo]}</small></span><i>${leerNota(d.dia)?'Registrado':'Abrir'}</i></a>`}
 function ruta(){
- vista.innerHTML=`<h1>Treinta encuentros</h1><p class="sub">Puedes seguir el orden propuesto o elegir un tema para hoy. Cada cierre que guardes suma una sesión al recorrido.</p><div class="row filter"><input type="search" id="q" aria-label="Buscar sesión" placeholder="Buscar por título, tema o día"><select id="filtro" aria-label="Filtrar por modalidad"><option value="">Todas las modalidades</option>${opciones()}</select></div><div class="links" id="lista"></div>`;
+ vista.innerHTML=`<div class="eyebrow marca">El recorrido</div><h1>Treinta encuentros</h1><p class="sub">Puedes seguir el orden propuesto o elegir un tema para hoy. Cada cierre que guardes suma una sesión al recorrido.</p><div class="row filter"><input type="search" id="q" aria-label="Buscar sesión" placeholder="Buscar por título, tema o día"><select id="filtro" aria-label="Filtrar por modalidad"><option value="">Todas las modalidades</option>${opciones()}</select></div><div class="links" id="lista" aria-live="polite"></div>`;
  const filtrar=()=>{const q=plain($('#q').value.trim()),tipo=$('#filtro').value;$('#lista').innerHTML=dias.filter(d=>(!tipo||d.modo===tipo)&&plain([d.titulo,d.inicio,'día '+d.dia,fmt(d.dia)].join(' ')).includes(q)).map(fila).join('')||'<p>No hay coincidencias. Prueba otra palabra.</p>'};
  $('#q').oninput=filtrar;$('#filtro').onchange=filtrar;filtrar()
 }
 function biblioteca(){
- vista.innerHTML=`<h1>Biblioteca</h1><p class="sub">Dieciséis pasajes de ocho obras de Platón. Las paráfrasis están en español y las traducciones enlazadas, en inglés.</p><div class="row filter"><input id="q" type="search" aria-label="Buscar pasaje" placeholder="Prueba con justicia, poder o valentía"><select id="filtro" aria-label="Filtrar por obra"><option value="">Todas las obras</option>${[...new Set(libros.map(l=>l.obra))].map(t=>'<option>'+esc(t)+'</option>').join('')}</select></div><div class="books" id="lista"></div>`;
+ vista.innerHTML=`<div class="eyebrow marca">Lecturas de Platón</div><h1>Biblioteca</h1><p class="sub">Dieciséis pasajes de ocho obras de Platón. Las paráfrasis están en español y las traducciones enlazadas, en inglés.</p><div class="row filter"><input id="q" type="search" aria-label="Buscar pasaje" placeholder="Prueba con justicia, poder o valentía"><select id="filtro" aria-label="Filtrar por obra"><option value="">Todas las obras</option>${[...new Set(libros.map(l=>l.obra))].map(t=>'<option>'+esc(t)+'</option>').join('')}</select></div><div class="books" id="lista" aria-live="polite"></div>`;
  const filtrar=()=>{const q=plain($('#q').value.trim()),obra=$('#filtro').value;$('#lista').innerHTML=libros.filter(l=>(!obra||l.obra===obra)&&plain(Object.values(l).join(' ')).includes(q)).map(l=>`<article><div class="eyebrow">${esc(l.obra+' · '+l.pasaje)}</div><h3>${esc(l.titulo)}</h3><p>${esc(l.texto)}</p><details><summary>Para conversar</summary>${esc(l.recurso)}</details><a class="booklink" href="${esc(l.url)}" rel="noreferrer" target="_blank">Leer la obra en inglés</a></article>`).join('')||'<p>No hay pasajes con ese filtro.</p>'};
  $('#q').oninput=filtrar;$('#filtro').onchange=filtrar;filtrar()
 }
@@ -60,7 +79,7 @@ const criterios=['Tesis','Evidencia','Supuestos','Objeción','Rectificación','R
 function cuaderno(){
  let apuntes=fichas.slice().sort((a,b)=>a.dia-b.dia);
  let pares=dias.filter(d=>d.par&&leerNota(d.dia)&&leerNota(d.par));
- vista.innerHTML=`<div class="row"><h1>Cuaderno</h1><div class="actions">${apuntes.length?'<button data-act="export">Exportar notas</button>':''}<button class="primary" data-act="nota">Anotar día ${actual}</button></div></div><p class="sub">Tus notas quedan en este navegador. Puedes exportarlas antes de cambiar de dispositivo o borrar los datos del sitio.</p>
+ vista.innerHTML=`<div class="eyebrow marca">Tus reflexiones</div><div class="row"><h1>Cuaderno</h1><div class="actions">${apuntes.length?'<button data-act="export">Exportar notas</button>':''}<button class="primary" data-act="nota">Anotar día ${actual}</button></div></div><p class="sub">Tus notas quedan en este navegador. Puedes exportarlas antes de cambiar de dispositivo o borrar los datos del sitio.</p>
  <div class="barra"><div style="width:${100*fichas.length/30}%"></div></div><span class="tiny">${fichas.length} de 30 cierres</span>
  ${pares.map(d=>`<details><summary>Comparar días ${d.par} y ${d.dia}</summary><p>${esc(dias[d.par-1].objetivo)}. Lee tus dos posturas e identifica la razón que usaste sin ayuda en el segundo contexto.</p><div class="books">${[d.par,d.dia].map(k=>`<article><h3>Día ${k}</h3><p>${esc(leerNota(k).tesis||leerNota(k).cierre)}</p></article>`).join('')}</div></details>`).join('')}
  ${apuntes.length?'<div class="books">'+apuntes.map(f=>`<article><div class="eyebrow">Día ${fmt(f.dia)} · ${esc(dias[f.dia-1].titulo)}</div><p class="nota">${esc(f.tesis||f.cierre)}</p><p class="tiny">${esc(f.pendiente)}</p><div class="actions"><button data-editar="${f.dia}">Revisar</button><a href="#hoy/${f.dia}">Sesión</a></div></article>`).join('')+'</div>':'<div class="blank"><h3>¿Qué idea merece una segunda mirada?</h3><p>Al terminar una conversación, elige «Guardar cierre» y revisa qué quieres conservar.</p><a href="#ruta">Elegir un encuentro</a></div>'}`
@@ -111,7 +130,7 @@ function identificador(){
 }
 async function solicitar(datos){
  const prueba=datos.accion==='prueba';
- const control=new AbortController(),limite=setTimeout(()=>control.abort(),prueba?12000:60000);
+ const control=new AbortController(),limite=setTimeout(()=>control.abort(),prueba?18000:60000);
  let r;
  try{
   const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(datos),
@@ -140,19 +159,19 @@ function chat(modo){
    mensajes:[{role:'assistant',content:libre?aperturas[tipo]:d.inicio}]}
  }
  const s=dialogo;
- vista.innerHTML=`<section class="chat"><div class="row">
- <div><div class="eyebrow">${libre?'Charla libre':'Día '+fmt(actual)} · ${modos[tipo]}</div>
- <h2>${libre?'Tu propia idea':esc(d.titulo)}</h2></div>
- <div class="actions"><button id="reiniciar" class="ghost">Reiniciar</button><button data-act="nota">Guardar cierre del día ${actual}</button></div></div>
+ vista.innerHTML=`<section class="chat"><div class="row cabChat"><div class="busto" aria-hidden="true"></div>
+ <div><div class="eyebrow">${libre?'Charla libre':'Día '+fmt(actual)+' · '+modos[tipo]}</div>
+ <h1>${libre?modos[tipo]:esc(d.titulo)}</h1></div>
+ <div class="actions"><button id="reiniciar" class="ghost">Reiniciar</button><button data-act="nota">Guardar cierre</button></div></div>
  <p class="ribbon tiny" role="status" id="conexion"></p>
  <div id="hilo" aria-live="polite"></div>
  <div class="composer"><div id="estado" role="status"></div><div id="alerta" role="alert"></div>
- <form id="envio"><textarea id="frase" maxlength="2400" aria-label="Tu intervención" placeholder="¿Qué piensas?" required></textarea>
+ <form id="envio"><div class="caja"><textarea id="frase" maxlength="2400" aria-label="Tu intervención" placeholder="Escribe tu respuesta…" rows="2" required></textarea>
  <div class="actions"><button class="primary" id="enviar">Enviar</button>
  <button type="button" id="hablar">${audioIcon} Dictar</button>
  <button type="button" id="leer">Escuchar</button>
- <button type="button" id="critica">Segunda lectura</button></div>
- <p id="privacidad" class="tiny">El navegador puede procesar la voz y el texto en sus servidores al dictar o escuchar. Revisa el dictado antes de enviarlo.</p></form>
+ <button type="button" id="critica">Segunda lectura</button></div></div>
+ <p id="privacidad" class="tiny">Al dictar o escuchar, tu navegador puede procesar audio o texto en sus servidores.</p></form>
  </div></section>`;
  const hilo=$('#hilo'),estado=$('#estado'),alerta=$('#alerta'),frase=$('#frase'),hablar=$('#hablar'),
        boton=$('#enviar'),critica=$('#critica'),leer=$('#leer'),conexion=$('#conexion'),reiniciar=$('#reiniciar');
@@ -160,6 +179,7 @@ function chat(modo){
  frase.value=s.borrador;
  frase.oninput=()=>s.borrador=frase.value;
  const fin=()=>{grabando='';estado.textContent='';bloquear()};
+ const altavoz=icono('M3 9h4l6-5v16l-6-5H3ZM16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14');
  const mic=window.crearVozNavegador({
   estado:t=>estado.textContent=t,error:t=>alerta.textContent=t,fin,
   resultado:t=>{
@@ -176,16 +196,17 @@ function chat(modo){
   frase.disabled=boton.disabled=critica.disabled=espera||!!grabando;
   hablar.disabled=espera||grabando==='leer';leer.disabled=espera||grabando==='dictar';
   hablar.innerHTML=audioIcon+(grabando==='dictar'?' Cancelar dictado':' Dictar');
-  leer.textContent=grabando==='leer'?'Detener':'Escuchar';
-  boton.textContent=s.estado==='local'?'Continuar':'Enviar';
+  leer.innerHTML=altavoz+(grabando==='leer'?'Detener':'Escuchar');
+  boton.innerHTML=(s.estado==='local'?'Continuar':'Enviar')+icono('M12 20V4m-7 7 7-7 7 7');
   critica.hidden=s.estado!=='ia';
   reiniciar.disabled=s.esperando
  }
  function pintar(){
   const local=s.estado==='local';
+  conexion.dataset.modo=s.estado;
   conexion.textContent=s.estado==='probando'?'Comprobando si la conversación con IA está disponible…':
-   local?'Práctica guiada sin IA. La conversación en línea está en pausa. Las preguntas están escritas de antemano y tus respuestas se quedan en esta pestaña.':
-   'Diálogo con IA. Al enviar o pedir una segunda lectura, Google Apps Script y OpenAI procesan el diálogo. Evita datos sensibles. '+(s.recortada?'En diálogos largos se usan la apertura, tu primera postura y los turnos recientes.':'');
+   local?'Práctica guiada sin IA. Las preguntas son fijas. Tus respuestas quedan aquí. Pulsa Reiniciar para comprobar la conexión.':
+   'Diálogo con IA · Google Apps Script y OpenAI procesan tus mensajes al enviarlos. Evita datos sensibles. '+(s.recortada?'En diálogos largos se usan la apertura, tu primera postura y los turnos recientes.':'');
   hilo.innerHTML=s.mensajes.map(t=>`<div class="speech ${t.role}"><span class="eyebrow">${t.role==='user'?'Tú':local?'Guía':'Sócrates'}</span>${esc(t.content)}</div>`).join('');
   estado.textContent=s.esperando?s.esperando:'';
   alerta.textContent=s.error||'';
@@ -210,7 +231,7 @@ function chat(modo){
   if(!evaluar&&!texto){alerta.textContent='Escribe una idea para comenzar.';return}
   if(!evaluar&&texto.length>2400){alerta.textContent='Acorta el mensaje a 2400 caracteres.';return}
   if(!evaluar){s.mensajes.push({role:'user',content:texto});s.borrador=''}
-  s.esperando=evaluar?'Revisando tu argumento…':'Sócrates está pensando…';
+  s.esperando=s.estado==='local'?'':evaluar?'Revisando tu argumento…':'Sócrates está pensando…';
   pintar();
   try{
    if(s.estado==='local'){
@@ -270,8 +291,7 @@ vista.addEventListener('click',async e=>{
  switch(btn.dataset.act){
  case 'nota':nota(actual);break;
  case 'iniciar':ir('charla/'+actual);break;
- case 'libre':ir('charla/'+actual+'/'+$('#modo').value);break;
- case 'copiar':try{await navigator.clipboard.writeText($('#arranque').textContent);aviso('Inicio copiado para tu próxima conversación.')}catch{abrir('<h2>Inicio para copiar</h2><p>'+esc($('#arranque').textContent)+'</p>')}break;
+ case 'bajar':$('#dilema').focus({preventScroll:true});$('#dilema').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});break;
  case 'export':exportar();break;
  }
 });

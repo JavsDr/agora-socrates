@@ -1,18 +1,31 @@
 <!doctype html>
-<html lang="es-CL"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark"><title>Ágora · Conversar con Sócrates</title>
-<meta name="description" content="Explora un dilema con Sócrates, practica un argumento y guarda tus conclusiones en un cuaderno personal.">
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#15120f">
+<title>Ágora · Diálogos con Sócrates</title>
+<meta name="description" content="Una conversación con Sócrates para examinar tus ideas y ensayar cómo defenderlas. Treinta dilemas, cinco formas de dialogar y un cuaderno personal.">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="./estilo.css"></head>
+<link rel="preload" href="./socrates.jpg" as="image">
+<link rel="stylesheet" href="./estilo.css?v=atico1">
+</head>
 <body>
-<header><div class="wrap bar"><a class="logo" href="#hoy" aria-label="Ágora, inicio"><svg viewBox="0 0 42 44" aria-hidden="true"><path d="M2 40 20 4 38 40M6 40 21 11 35 40M11 40 21 18 31 40M15 40 21 25 27 40M0 40H42" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Ágora</a><nav aria-label="Vistas"><a href="#hoy">Encuentro</a><a href="#ruta">Recorrido</a><a href="#libros">Biblioteca</a><a href="#notas">Cuaderno</a></nav><button class="ghost" id="ayuda">Cómo usarlo</button></div></header>
-<main class="wrap" id="vista"></main>
-<noscript>Abre este cuaderno en un navegador con JavaScript.</noscript>
-<dialog id="modal"><div class="actions"><button id="salir" class="ghost">Cerrar</button></div><div id="panel"></div></dialog>
+<header>
+ <div class="wrap bar">
+  <a class="logo" href="#hoy" aria-label="Ágora, inicio">
+    <svg viewBox="0 0 36 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5h32M4 6h28M10 15v19m4-19v19m4-19v19m4-19v19m4-19v19M8 36h20M6 38.5h24M11 12.5h14M6 8.5h24"/><path d="M6 8.5c-6 0-6 8 .2 8 4 0 4-6 .3-6-2.4 0-2.7 3.7-.2 3.7m23.7-5.7c6 0 6 8-.2 8-4 0-4-6-.3-6 2.4 0 2.7 3.7.2 3.7"/></svg>Ágora
+  </a>
+  <nav aria-label="Secciones"><a href="#hoy">Encuentro</a><a href="#ruta">Recorrido</a><a href="#libros">Biblioteca</a><a href="#notas">Cuaderno</a></nav>
+  <button id="ayuda" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1 .7-1.7.9-1.7 2.3M12 17h.01"/></svg>Cómo usarlo</button>
+ </div>
+</header>
+<main class="wrap" id="vista" tabindex="-1"></main>
+<noscript>Para conversar, abre Ágora en un navegador con JavaScript.</noscript>
+<dialog id="modal" aria-label="Ágora"><div class="actions"><button id="salir" class="ghost">Cerrar <span aria-hidden="true">×</span></button></div><div id="panel"></div></dialog>
 <div role="status" id="aviso"></div>
-<script src="./config.js"></script>
-<script src="./datos.js"></script>
-<script src="./voz.js"></script>
-<script src="./app.js"></script>
+<script src="./config.js?v=atico1"></script>
+<script src="./datos.js?v=atico1"></script>
+<script src="./voz.js?v=atico1"></script>
+<script src="./app.js?v=atico1"></script>
 </body></html>
