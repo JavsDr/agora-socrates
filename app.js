@@ -2,6 +2,16 @@
 const {dias,libros,modos}=DATA;
 const $=sel=>document.querySelector(sel), vista=$('#vista'), modal=$('#modal'), panel=$('#panel');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Primero se escapa todo el texto. Solo se agregan estilos tipográficos fijos.
+function prosa(valor){
+ return esc(valor).replace(/^#{1,4}\s+(.+)$/gm,'<strong>$1</strong>')
+   .replace(/\*\*([^*\n]{1,260})\*\*/g,'<strong>$1</strong>')
+   .replace(/^\s*[-*]\s+/gm,'• ')
+   .replace(/(^|[\s¿(])\*([^*\n]+)\*(?=\W|$)/g,'$1<em>$2</em>')
+}
+function revision(texto){
+ return texto.trim().split(/\n[ \t]*\n/).map(p=>'<p>'+prosa(p)+'</p>').join('')
+}
 const audioIcon='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M2 10v4m5-9v14m5-17v20m5-16v12m5-9v6"/></svg>';
 const key='agora-socrates.cuaderno.1',fmt=n=>String(n).padStart(2,'0'),plain=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let fichas=[],actual=1,reloj,voz,dialogo=null,cliente;
@@ -27,7 +37,9 @@ function render(){
  if(modal.open)modal.close();
  if(zona==='libros')biblioteca();else if(zona==='ruta')ruta();else if(zona==='notas')cuaderno();else if(zona==='charla')chat(partes[2]);else inicio();
  vista.focus({preventScroll:true});
- if(zona==='hoy'&&partes[1]&&$('#dilema'))$('#dilema').focus();
+ if(zona==='hoy'&&partes[1]&&$('#dilema')){
+  $('#dilema').focus({preventScroll:true});$('#dilema').scrollIntoView({block:'start'})
+ }
  else window.scrollTo(0,0)
 }
 const icono=(d,cl='')=>`<svg class="${cl}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -207,7 +219,7 @@ function chat(modo){
   conexion.textContent=s.estado==='probando'?'Comprobando si la conversación con IA está disponible…':
    local?'Práctica guiada sin IA. Las preguntas son fijas. Tus respuestas quedan aquí. Pulsa Reiniciar para comprobar la conexión.':
    'Diálogo con IA · Google Apps Script y OpenAI procesan tus mensajes al enviarlos. Evita datos sensibles. '+(s.recortada?'En diálogos largos se usan la apertura, tu primera postura y los turnos recientes.':'');
-  hilo.innerHTML=s.mensajes.map(t=>`<div class="speech ${t.role}"><span class="eyebrow">${t.role==='user'?'Tú':local?'Guía':'Sócrates'}</span>${esc(t.content)}</div>`).join('');
+  hilo.innerHTML=s.mensajes.map(t=>`<div class="speech ${t.role}"><span class="eyebrow">${t.role==='user'?'Tú':local?'Guía':'Sócrates'}</span>${t.role==='user'?esc(t.content):prosa(t.content)}</div>`).join('');
   estado.textContent=s.esperando?s.esperando:'';
   alerta.textContent=s.error||'';
   frase.value=s.borrador;
@@ -243,7 +255,7 @@ function chat(modo){
     s.recortada=mensajes.length<s.mensajes.length;
     const r=await solicitar({dia:s.dia,modo:tipo,libre,accion:evaluar?'evaluar':'texto',mensajes,cliente:identificador()});
     if(evaluar){
-     if(visible()&&!modal.open)abrir(`<div class="eyebrow">Segunda lectura · IA</div><h2>Tu argumento</h2><p class="nota">${esc(r.texto)}</p>`)
+     if(visible()&&!modal.open)abrir(`<div class="eyebrow">Segunda lectura · IA</div><h2>Tu argumento</h2><div class="informe">${revision(r.texto)}</div>`)
     }else s.mensajes.push({role:'assistant',content:r.texto})
    }
   }catch(e){
@@ -252,7 +264,13 @@ function chat(modo){
   }finally{
    s.esperando=false;
    if(s===dialogo)s.pintar();
-   if(visible()&&!modal.open){frase.focus();window.scrollTo(0,document.body.scrollHeight)}
+   if(visible()&&!modal.open){
+    if(!evaluar&&!s.error&&hilo.lastElementChild){
+     const linea=hilo.lastElementChild;
+     if(linea.getBoundingClientRect().bottom>window.innerHeight-150)linea.scrollIntoView({block:'start'});
+     if(matchMedia('(pointer:fine)').matches)frase.focus({preventScroll:true})
+    }else if(s.error)alerta.scrollIntoView({block:'center'})
+   }
   }
  }
  $('#envio').onsubmit=e=>{e.preventDefault();return consultar(false)};
@@ -286,7 +304,16 @@ function exportar(){
 }
 $('#ayuda').onclick=ayuda;$('#salir').onclick=()=>modal.close();
 vista.addEventListener('click',async e=>{
- const btn=e.target.closest('button');if(!btn)return;
+ const enlace=e.target.closest('a[href^="#charla/"]');
+ const btn=e.target.closest('button');
+ if((enlace||btn?.dataset.act==='iniciar')&&dialogo&&(dialogo.mensajes.length>1||dialogo.borrador)){
+  const destino=enlace?.hash||'#charla/'+actual;
+  const previo='#charla/'+dialogo.dia+(dialogo.libre?'/'+dialogo.modo:'');
+  if(previo!==destino&&!confirm('Se cerrará el diálogo actual. Las notas guardadas se conservan. ¿Abrir el nuevo diálogo?')){
+   e.preventDefault();return
+  }
+ }
+ if(!btn)return;
  if(btn.dataset.editar){nota(Number(btn.dataset.editar));return}
  switch(btn.dataset.act){
  case 'nota':nota(actual);break;

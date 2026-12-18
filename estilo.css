@@ -18,7 +18,7 @@ header{background:#120f0c;color:var(--marfil);border-bottom:1px solid #ffffff20;
 .bar,nav,.row,.actions,.logo,.meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .bar,.row{justify-content:space-between}
 .bar{min-height:78px}
-.logo{gap:.72rem;text-decoration:none;font:1.78rem/1 var(--ser);text-transform:uppercase;letter-spacing:.135em}
+.logo{min-height:46px;gap:.72rem;text-decoration:none;font:1.78rem/1 var(--ser);text-transform:uppercase;letter-spacing:.135em}
 .logo svg{width:32px;height:38px;color:var(--gold)}
 nav{gap:clamp(18px,3vw,42px)}
 a{color:inherit;text-underline-offset:.25em}
@@ -56,7 +56,7 @@ main.wrap:has(.portico){width:100%;padding-block:0}
 .origen{color:var(--gold);gap:14px;font-weight:550;letter-spacing:.21em;margin:0 0 24px}
 .origen span{height:4px;width:4px;transform:rotate(45deg);background:currentColor}
 .portada h1{font-family:"Baskerville","Iowan Old Style","Times New Roman",serif;font-size:clamp(4.6rem,7.35vw,7.7rem);line-height:.95;letter-spacing:-.047em}
-.portada h1 em{display:block;color:#e8c78f;font-weight:400;letter-spacing:-.045em}
+.portada h1 em{display:block;color:#e8c78f;font-weight:400;font-size:1.13em;letter-spacing:-.012em}
 .portada p{font-size:clamp(1.08rem,1.42vw,1.34rem);line-height:1.52;letter-spacing:-.01em;color:#e1dcd2;margin:1.55rem 0 2rem;width:min(44%,25em);text-wrap:pretty}
 .portada .actions{gap:30px}
 .oro{background:var(--gold);color:#251a0d;border-color:transparent;font-size:1.02rem;min-height:54px;padding:13px 27px;gap:25px}
@@ -124,7 +124,7 @@ main.wrap:has(.chat){padding-block:clamp(24px,3.5vw,58px) max(18px,env(safe-area
 .ribbon{margin-top:1rem;font-size:.85rem}
 .ribbon[data-modo=local]{padding:.85rem 1.1rem;border-radius:12px;background:var(--tint)}
 #hilo{padding-block:.8rem .4rem}
-.speech{font:clamp(1.36rem,2.2vw,1.68rem)/1.47 var(--ser);white-space:pre-wrap;margin:0 0 1.9rem;max-width:43rem}
+.speech{scroll-margin-top:2rem;font:clamp(1.36rem,2.2vw,1.68rem)/1.47 var(--ser);white-space:pre-wrap;margin:0 0 1.9rem;max-width:43rem}
 .speech .eyebrow{display:block;margin-bottom:.58rem}
 .speech.user{font:1.075rem/1.55 var(--sans);background:var(--tint);padding:1.25rem 1.6rem;border-radius:22px 22px 3px 22px;width:fit-content;max-width:88%;margin-inline-start:auto}
 .speech.user .eyebrow{color:var(--muted);font-size:.71rem}
@@ -189,9 +189,9 @@ dialog :last-child{margin-bottom:0}
  .logo svg{width:26px;height:30px}
  #ayuda{font-size:.865rem}
  nav a{font-size:clamp(.8rem,3.52vw,.94rem)}
- .portico:before{height:clamp(270px,76vw,360px);background-size:cover;background-position:83% 36%;background-image:linear-gradient(0deg,#100c08 0%,#100c08bb 11%,transparent 50%),var(--photo)}
- .portada{padding:clamp(176px,50vw,250px) 0 36px}
- .origen{margin-bottom:16px;font-size:.72rem;gap:10px;text-shadow:0 1px 3px black}
+ .portico:before{height:clamp(270px,76vw,360px);background-size:cover;background-position:83% 36%;background-image:linear-gradient(0deg,#100c08 0%,#100c08d9 16%,#100c08aa 30%,transparent 58%),var(--photo)}
+ .portada{padding:clamp(191px,54vw,262px) 0 36px}
+ .origen{color:#f8dfa8;margin-bottom:16px;font-size:.72rem;gap:10px;text-shadow:0 1px 3px black}
  .origen:before{width:24px}
  .portada h1{font-size:clamp(3.35rem,13.8vw,4.6rem)}
  .portada p{width:100%;max-width:23em;font-size:1.07rem;margin:20px 0 22px;line-height:1.45}
@@ -244,3 +244,12 @@ dialog :last-child{margin-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header,.portico,.actions,.composer,button,.caminos,.pie,#aviso{display:none!important}.books{display:block}article{break-inside:avoid;margin-bottom:20px}}
+
+.informe p{font-size:1.06rem;line-height:1.65;white-space:pre-line;margin-block:1.05em}
+.informe strong{color:var(--bronce);font-weight:620}
+::placeholder{color:var(--muted);opacity:1}
+@media(min-width:641px) and (max-width:900px){
+ .portico:before{background-image:linear-gradient(90deg,#0f0b0799 0%,#0f0b0755 44%,transparent 75%),var(--photo);background-position:49% center}
+}
+@media(max-width:380px){.portada .actions{column-gap:10px}.bajar{font-size:.84rem}}
+@media(max-width:500px){.caminos small{font-size:.94rem}}
