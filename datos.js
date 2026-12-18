@@ -12,8 +12,8 @@ const DATA = {
       "dia": 2,
       "modo": "mayeutica",
       "titulo": "La palabra de un amigo",
-      "inicio": "Un amigo te defiende en público y en privado te dice que fuiste injusto. Otro te contradice delante de todos porque el perjudicado sigue ahí. ¿En qué consiste ser leal a un amigo?",
-      "objetivo": "Construir una definición que admita casos difíciles",
+      "inicio": "Tu mejor amigo te pidió que guardaras un secreto. En una reunión, otra persona está a punto de aceptar la culpa por algo que ese secreto aclararía. Tu amigo te mira. ¿Qué haces antes de que termine la reunión?",
+      "objetivo": "Examinar a quién le debes lealtad cuando guardar silencio perjudica a otra persona",
       "par": 0
     },
     {
@@ -60,7 +60,7 @@ const DATA = {
       "dia": 8,
       "modo": "mayeutica",
       "titulo": "Seis manos en alto",
-      "inicio": "Presides tu primera reunión de directorio. Propones cerrar una filial. Los otros seis directores votan a favor sin pedirte un solo dato. ¿Qué te permite concluir esa unanimidad?",
+      "inicio": "Propones cerrar una filial. Los otros seis directores votan a favor sin pedirte un solo dato. Si ratifican el cierre hoy, otra empresa contratará a todo el personal. La oferta vence al terminar la sesión. ¿Qué necesitas oír antes de dar por buena esa unanimidad?",
       "objetivo": "Precisar el alcance de una conclusión",
       "par": 1
     },
@@ -108,7 +108,7 @@ const DATA = {
       "dia": 14,
       "modo": "tribuna",
       "titulo": "Cambiar de opinión en público",
-      "inicio": "Durante seis meses defendiste abrir otra oficina. Una colega acaba de mostrarte un error en tu cálculo de demanda. Anuncia ante el directorio que retiras la propuesta y dale a tu colega el lugar que merece en el relato.",
+      "inicio": "Una colega descubrió el error en las cifras con las que llevas seis meses defendiendo la apertura de una oficina. Te pidió que reservaras su nombre. El directorio acaba de felicitarte por descubrir el error. Tienes la palabra. ¿Qué dices?",
       "objetivo": "Rectificar con precisión y reconocer una contribución ajena",
       "par": 0
     },
@@ -140,7 +140,7 @@ const DATA = {
       "dia": 18,
       "modo": "tribuna",
       "titulo": "La última micro",
-      "inicio": "Con el mismo presupuesto puedes duplicar las salidas de la mañana si suprimes la última micro de la noche. Defiende tu propuesta ante quienes salen tarde del trabajo, reconociendo su mejor objeción y ofreciendo una concesión que puedas cumplir.",
+      "inicio": "Cada mañana ochenta personas se quedan en la parada porque la micro va llena. El único conductor disponible para un segundo recorrido es el de la última micro nocturna, que lleva a ocho trabajadores a casa. Fija el horario de mañana y abre la reunión dirigiéndote a quienes dejarás sin servicio.",
       "objetivo": "Responder al costo que asume la minoría",
       "par": 0
     },
@@ -236,7 +236,7 @@ const DATA = {
       "dia": 30,
       "modo": "tribuna",
       "titulo": "La asamblea",
-      "inicio": "Diriges una cooperativa. Para que cien familias sigan recibiendo agua este verano, propones retrasar un año la conexión de otras doce que ya pagaron. Las doce están en primera fila. Tienes un minuto para abrir la asamblea.",
+      "inicio": "Doce familias pagaron por adelantado la conexión de agua que les prometiste para este verano. La sequía obliga a aplazarla un año o a racionar el agua de las cien familias ya conectadas. Ambos grupos están ante ti. Tienes un minuto para explicar a quienes asumirán el costo por qué les toca a ellos.",
       "objetivo": "Defender una decisión difícil ante una audiencia dividida",
       "par": 18
     }

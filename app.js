@@ -96,7 +96,7 @@ function cuaderno(){
  ${pares.map(d=>`<details><summary>Comparar días ${d.par} y ${d.dia}</summary><p>${esc(dias[d.par-1].objetivo)}. Lee tus dos posturas e identifica la razón que usaste sin ayuda en el segundo contexto.</p><div class="books">${[d.par,d.dia].map(k=>`<article><h3>Día ${k}</h3><p>${esc(leerNota(k).tesis||leerNota(k).cierre)}</p></article>`).join('')}</div></details>`).join('')}
  ${apuntes.length?'<div class="books">'+apuntes.map(f=>`<article><div class="eyebrow">Día ${fmt(f.dia)} · ${esc(dias[f.dia-1].titulo)}</div><p class="nota">${esc(f.tesis||f.cierre)}</p><p class="tiny">${esc(f.pendiente)}</p><div class="actions"><button data-editar="${f.dia}">Revisar</button><a href="#hoy/${f.dia}">Sesión</a></div></article>`).join('')+'</div>':'<div class="blank"><h3>¿Qué idea merece una segunda mirada?</h3><p>Al terminar una conversación, elige «Guardar cierre» y revisa qué quieres conservar.</p><a href="#ruta">Elegir un encuentro</a></div>'}`
 }
-const campos={tesis:'Mi primera postura',objecion:'La objeción más fuerte',cierre:'Lo que sostengo ahora',pendiente:'Una pregunta abierta',notas:'Mis notas'};
+const campos={tesis:'Mi primera postura',objecion:'La objeción más fuerte',costo:'Qué protejo, a qué renuncio y quién paga el costo (opcional)',cierre:'Lo que sostengo ahora',pendiente:'Una pregunta abierta',notas:'Mis notas'};
 function nota(dia){
  const f=leerNota(dia),d=dias[dia-1],m=dialogo?.dia===dia?dialogo.mensajes.filter(t=>t.role==='user'):[],def={tesis:m[0]?.content||'',cierre:m.length>1?m.at(-1).content:''};
  abrir(`<div class="eyebrow">Día ${fmt(dia)} · ${modos[d.modo]}</div><h2>${esc(d.titulo)}</h2><form id="ficha"><p class="tiny">Escribe al menos una de tus dos posturas. Revisa el texto antes de guardarlo.</p>${Object.entries(campos).map(([k,v])=>`<label>${v}<textarea name="${k}" maxlength="3000">${esc(f?f[k]:def[k])}</textarea></label>`).join('')}
@@ -125,10 +125,10 @@ const aperturas={
  mundo:'¿Qué fenómeno quieres entender y qué crees que lo explica?'
 };
 const guias={
- paseo:['¿Qué tendrías que sacrificar para vivir de acuerdo con esa idea?', '¿Cuándo sería demasiado alto ese precio?'],
- mayeutica:['¿Qué condición tendría que cumplirse para que tu afirmación fuera cierta?', 'Imagina que esa condición se cumple, pero el resultado te parece absurdo. ¿Qué faltaba?'],
- debate:['¿Qué diría en su defensa la persona más razonable que discrepa contigo?', '¿Qué parte de su argumento puedes conceder sin abandonar tu tesis?'],
- tribuna:['Ponte en el lugar de quien te escucha. ¿Qué objeción te costaría hacerle en voz alta?', 'Vuelve a tu papel. ¿Cómo reconocerías esa preocupación antes de pedir algo?'],
+ paseo:['¿Qué estarías defendiendo aunque nadie te lo agradeciera?', '¿Qué otra obligación tuya podría pedirte que hicieras lo contrario?', 'Imagina un caso en que solo puedas cumplir una de las dos. ¿Qué harías?', 'Habla como la persona a la que tu decisión deja en deuda. ¿Qué te reclamaría?', 'Cambia de lugar con ella y conserva los demás hechos. ¿Qué parte de tu razón sigue en pie?'],
+ mayeutica:['¿Qué condición tendría que cumplirse para que tu afirmación fuera cierta?', '¿Qué otra convicción tuya podría llevarte a rechazar un caso que cumple con esa condición?', 'Cambia un solo detalle del caso. ¿Dónde deja de servirte la definición inicial?'],
+ debate:['¿Qué diría en su defensa la persona más razonable que discrepa contigo?', '¿Qué principio suyo querrías que se respetara si estuvieras en su lugar?', 'Describe un caso en que tu postura obligue a sacrificar ese principio. ¿Cómo defenderías la decisión ante esa persona?'],
+ tribuna:['Ponte en el lugar de quien más pierde con tu propuesta. ¿Qué te reclamaría en primera persona?', '¿Qué parte de ese reclamo defenderías tú también?', 'Vuelve a tu papel. Explica a esa persona por qué le pides que pague ese costo.'],
  mundo:['¿Qué otra causa podría producir el mismo resultado?', '¿Qué observación sería más probable bajo una explicación que bajo la otra?']
 };
 function identificador(){
@@ -156,13 +156,30 @@ async function solicitar(datos){
  if(prueba?r?.prueba!=='ok':typeof r?.texto!=='string'||!r.texto.trim())throw Error('La respuesta llegó incompleta. Inténtalo más tarde.');
  return r
 }
-// Conserva la apertura, la postura inicial y los turnos recientes.
+// Cada pregunta viaja con su respuesta. En diálogos extensos damos preferencia
+// a las rectificaciones y los compromisos sin sintetizar creencias ni incluir notas.
 function contexto(m){
- const copia=m.slice();
- const largo=()=>copia.length>120||new TextEncoder().encode(JSON.stringify(copia)).length>11000;
- while(copia.length>4&&largo())copia.splice(2,2);
- if(largo())throw Error('Este mensaje es muy largo para el diálogo. Acórtalo o guarda un cierre y empieza de nuevo.');
- return copia
+ const bytes=v=>new TextEncoder().encode(JSON.stringify(v)).length;
+ const limite=11000;
+ if(m.length<=120&&bytes(m)<=limite)return m.slice();
+ const pares=[];
+ for(let j=0;j<m.length;j+=2){
+  const par=m.slice(j,j+2),opinion=plain(par[1]?.content||'');
+  const revision=/\b(retiro|rectifico|me equivoque|ya no|no quise|cambio de opinion|no dije|renuncio|lo corrijo|no sostengo|me retracto|eso no es lo que)\b/.test(opinion);
+  const valor=/\b(defiendo|priorizo|prefiero|elijo|creo|debo|no puedo aceptar|irrenunciable|importa|obliga|jamas|nunca|siempre|principio|prometi|deber|costo|injusto|sacrificar)\b/.test(opinion);
+  const peso=j>=m.length-2?8:j===0?7:j>=m.length-4?6:revision?5:j===2?4:valor?3:1;
+  pares.push({j,par,peso,tam:bytes(par)-1})
+ }
+ const elegidos=[];
+ let restante=limite-1,turnos=0;
+ for(const p of pares.sort((a,b)=>b.peso-a.peso||b.j-a.j)){
+  if(p.tam>restante||turnos+p.par.length>120){
+   if(p.j>=m.length-2||p.j===0)throw Error('El diálogo es muy largo. Acorta tu mensaje o guarda un cierre antes de empezar de nuevo.');
+   continue
+  }
+  elegidos.push(p);restante-=p.tam;turnos+=p.par.length
+ }
+ return elegidos.sort((a,b)=>a.j-b.j).flatMap(p=>p.par)
 }
 function chat(modo){
  const d=dias[actual-1],libre=Object.hasOwn(modos,modo),tipo=libre?modo:d.modo;
@@ -218,7 +235,7 @@ function chat(modo){
   conexion.dataset.modo=s.estado;
   conexion.textContent=s.estado==='probando'?'Comprobando si la conversación con IA está disponible…':
    local?'Práctica guiada sin IA. Las preguntas son fijas. Tus respuestas quedan aquí. Pulsa Reiniciar para comprobar la conexión.':
-   'Diálogo con IA · Google Apps Script y OpenAI procesan tus mensajes al enviarlos. Evita datos sensibles. '+(s.recortada?'En diálogos largos se usan la apertura, tu primera postura y los turnos recientes.':'');
+   'Diálogo con IA · Google Apps Script y OpenAI procesan tus mensajes al enviarlos. Evita datos sensibles. '+(s.recortada?'En diálogos largos se seleccionan turnos anteriores y se conserva tu última intervención.':'');
   hilo.innerHTML=s.mensajes.map(t=>`<div class="speech ${t.role}"><span class="eyebrow">${t.role==='user'?'Tú':local?'Guía':'Sócrates'}</span>${t.role==='user'?esc(t.content):prosa(t.content)}</div>`).join('');
   estado.textContent=s.esperando?s.esperando:'';
   alerta.textContent=s.error||'';
@@ -247,13 +264,13 @@ function chat(modo){
   pintar();
   try{
    if(s.estado==='local'){
-    const pasos=[...guias[tipo],'Reformula tu postura teniendo en cuenta esa objeción. ¿Qué sostienes ahora?',
+    const pasos=[...guias[tipo],'Tras considerar el caso más difícil para tu idea, ¿qué sostienes ahora?',
      'Compara el comienzo con tu última intervención. Puedes guardar un cierre o continuar con otra idea.'];
     s.mensajes.push({role:'assistant',content:pasos[cuenta%pasos.length]})
    }else{
     const mensajes=contexto(s.mensajes);
     s.recortada=mensajes.length<s.mensajes.length;
-    const r=await solicitar({dia:s.dia,modo:tipo,libre,accion:evaluar?'evaluar':'texto',mensajes,cliente:identificador()});
+    const r=await solicitar({dia:s.dia,modo:tipo,libre,recortado:s.recortada,accion:evaluar?'evaluar':'texto',mensajes,cliente:identificador()});
     if(evaluar){
      if(visible()&&!modal.open)abrir(`<div class="eyebrow">Segunda lectura · IA</div><h2>Tu argumento</h2><div class="informe">${revision(r.texto)}</div>`)
     }else s.mensajes.push({role:'assistant',content:r.texto})
@@ -292,6 +309,7 @@ function chat(modo){
 function ayuda(){
  abrir(`<h2>Un rato con Sócrates</h2>
  <p>Empieza con el dilema de hoy o trae tu propia idea. Para practicar retórica, elige <b>La tribuna</b> y ensaya una objeción difícil. En <b>El mundo</b>, contrasta dos explicaciones de un mismo hecho.</p>
+ <p>Si dos convicciones tuyas chocan, Sócrates te pedirá que decidas y escuches a quien asume el costo. Puedes cuestionar el dilema. Si hay una salida que protege ambas, defiéndela.</p>
  <p>Con la IA disponible, escribe <b>«Mójate»</b> para pedirle a Sócrates que defienda una postura. <b>«Cerremos»</b> resume la discusión. Pulsa <b>Segunda lectura</b> para que la IA examine tus argumentos y proponga un ajuste.</p>
  <p>Cuando la IA está en pausa, puedes escribir tus respuestas a preguntas ya preparadas. Usa Reiniciar para comprobar de nuevo la disponibilidad.</p>
  <p>La charla se pierde al recargar, reiniciar o cambiar de conversación. <b>Guardar cierre</b> te deja editar una nota por día, incluso en charla libre. Solo se guarda en este navegador. El archivo que exportes contiene texto legible.</p>

@@ -213,3 +213,46 @@ test('cierra antes de la renovación aunque queden reservas disponibles', () => 
   errorSeguro(t.post());
   assert.equal(t.llamadas.length, 0);
 });
+
+test('mantiene la conversación íntegra y caben los cinco modos sin llamadas adicionales', () => {
+  for (const modo of ['paseo','mayeutica','debate','tribuna','mundo']) {
+    const t = entorno();
+    const mensajes = [...base.mensajes, {role:'assistant',content:'¿A quién debes responder?'}, {role:'user',content:'a'}];
+    mensajes.at(-1).content += 'x'.repeat(11000 - Buffer.byteLength(JSON.stringify(mensajes)));
+    assert.equal(t.post({modo,mensajes,recortado:true}).texto,'Respuesta.');
+    assert.equal(t.llamadas.length,1);
+    const payload = t.llamadas[0].opciones.payload;
+    assert(Buffer.byteLength(payload)<=16000);
+    const d = JSON.parse(payload);
+    assert.deepEqual(d.input,mensajes);
+    assert.match(d.instructions,/Se omitieron turnos/);
+    assert.match(d.instructions,/retira la disyuntiva/);
+    assert.equal(t.props.AGORA_RESERVAS,'1');
+  }
+});
+
+test('el recorte protege el segundo compromiso, rectificaciones y pares recientes sin inventar texto', () => {
+  const js = readFileSync(new URL('app.js', import.meta.url), 'utf8');
+  const recorte = js.slice(js.indexOf('function contexto('),js.indexOf('function chat('));
+  const plain = js.match(/plain=(.*?);\n/)[1];
+  const ctx={TextEncoder};
+  runInNewContext('const plain='+plain+';\n'+recorte,ctx);
+  const m = [];
+  const par=(q,a)=>m.push({role:'assistant',content:q},{role:'user',content:a});
+  par('¿Qué defiendes?','Protejo el secreto.');
+  par('¿Incluso entonces?','Jamás culparía al inocente.');
+  par('¿Estás seguro?','Retiro lo de jamás. Depende de lo que sepa.');
+  assert.deepEqual(Array.from(ctx.contexto(m)),m);
+  for(let i=0;i<65;i++)par('Pregunta '+i,'Otras consideraciones. '.repeat(18)+i);
+  par('¿Qué decides?','Hablaré.');
+  const res=Array.from(ctx.contexto(m));
+  assert.equal(res.length%2,0);
+  assert(res.length<=120);
+  assert(Buffer.byteLength(JSON.stringify(res))<=11000);
+  assert.deepEqual(res.slice(0,6),m.slice(0,6));
+  assert.deepEqual(res.slice(-4),m.slice(-4));
+  for(let i=0;i<res.length;i+=2){
+    assert.equal(m.indexOf(res[i])+1,m.indexOf(res[i+1]));
+    if(i)assert(m.indexOf(res[i])>m.indexOf(res[i-1]));
+  }
+});

@@ -16,11 +16,19 @@ Ese es el punto de partida de un recorrido de treinta encuentros. Puedes seguirl
 
 Con la IA activa, escribe «mójate» para que Sócrates tome postura o «cerremos» para resumir el desacuerdo. Pide una **segunda lectura** después de ensayar una respuesta. En la práctica local las preguntas son fijas y la interfaz lo señala. La biblioteca incluye dieciséis pasajes parafraseados en español y enlaces a las traducciones en inglés.
 
+## Cuando dos razones tuyas chocan
+
+En una decisión con consecuencias para otros, Sócrates busca dos obligaciones que tú mismo hayas defendido. Antes de ponerlas en conflicto, te deja corregir su lectura. Después de tu decisión puede darte la réplica en voz de quien sale perdiendo. Si propones una salida que conserva ambos bienes, la examina. Si la salida es válida, debe concederlo.
+
+Puedes ensayarlo con «Jamás rompería una promesa» y, más adelante, «Tampoco dejaría que se culpara a un inocente». Prueba a pedir permiso para hablar. Si el permiso llega a tiempo y resuelve el problema, un buen diálogo reconoce la solución. Si eliges revelar lo que sabes, queda abierta la pregunta de qué le debes a quien confió en ti.
+
+La segunda lectura se centra en las razones que diste. El cuaderno te permite anotar a qué renuncias y quién asume el costo. En preguntas de hechos, el examen sigue centrado en la evidencia.
+
 ## Privacidad
 
 El sitio se puede usar sin cuenta. Evita compartir datos sensibles. La conversación vive en la pestaña y se pierde al recargar. El cuaderno solo conserva lo que guardes en este navegador. Quienes usen tu mismo perfil podrían leerlo. El archivo de exportación es texto sin cifrar.
 
-En el modo con IA, la aplicación envía el diálogo a Google Apps Script, que consulta la API Responses de OpenAI con `store: false`. En diálogos largos se conservan la apertura, la primera postura y los turnos recientes. Las notas quedan fuera de la solicitud. El script guarda un contador y marcas de tiempo con identificadores de sesión resumidos para controlar la frecuencia. Los proveedores pueden procesar datos conforme a sus políticas. El dictado y la lectura son opcionales y dependen de los servicios de voz del navegador.
+En el modo con IA, la aplicación envía el diálogo a Google Apps Script, que consulta la API Responses de OpenAI con `store: false`. En diálogos largos se conserva la apertura junto con la primera respuesta y el último intercambio. Entre los demás turnos se da prioridad a los recientes, las rectificaciones y los compromisos expresos. El recorte puede omitir matices. Las notas quedan fuera de la solicitud. El script guarda un contador y marcas de tiempo con identificadores de sesión resumidos para controlar la frecuencia. Los proveedores pueden procesar datos conforme a sus políticas. El dictado y la lectura son opcionales y dependen de los servicios de voz del navegador.
 
 ## Ejecutar y probar
 
