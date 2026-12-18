@@ -269,3 +269,17 @@ test('el recorte protege el segundo compromiso, rectificaciones y pares reciente
     if(i)assert(m.indexOf(res[i])>m.indexOf(res[i-1]));
   }
 });
+
+test('la crítica omite las órdenes de sesión y respeta las citas y frases sustantivas', () => {
+  const t = entorno();
+  const ms = ['Mi palabra obliga. Cerremos.', 'Guarda el hilo', 'No quiero que cerremos.', 'Dijo «mójate».', '¿Qué te debo? ¡Mójate!'];
+  const mensajes = ms.map(content => ({role:'user',content}));
+  assert.equal(t.post({accion:'evaluar',mensajes}).texto,'Respuesta.');
+  const c = JSON.parse(t.llamadas[0].opciones.payload);
+  assert.deepEqual(JSON.parse(c.input[0].content).intervenciones,
+    ['Mi palabra obliga.', 'No quiero que cerremos.', 'Dijo «mójate».', '¿Qué te debo?']);
+  errorSeguro(t.post({accion:'evaluar',mensajes:[{role:'user',content:'Cerremos.'}]}));
+  assert.equal(t.llamadas.length,1);
+  assert.equal(t.post({accion:'texto',mensajes}).texto,'Respuesta.');
+  assert.deepEqual(JSON.parse(t.llamadas[1].opciones.payload).input,mensajes);
+});
