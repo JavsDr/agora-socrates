@@ -109,7 +109,8 @@ test('solicitud única, reserva previa, bloqueo liberado y destino fijo', () => 
   assert.deepEqual(carga.input, base.mensajes);
   assert.equal(carga.model, 'gpt-6-luna');
   assert.equal(carga.service_tier, 'default');
-  assert.equal(carga.max_output_tokens, 600);
+  assert.equal(carga.max_output_tokens, 1000);
+  assert.equal(carga.reasoning.effort, 'medium');
   assert.equal(carga.store, false);
   assert.equal(carga.tools, undefined);
   assert.ok(Buffer.byteLength(opciones.payload) <= 16000);
@@ -124,6 +125,8 @@ test('evaluación no mezcla sugerencias del tutor ni incorpora el día en modo l
   for (const libre of [true, false]) {
     assert.deepEqual(t.post({accion:'evaluar', libre}), {texto:'Respuesta.'});
     const carga = JSON.parse(t.llamadas.at(-1).opciones.payload);
+    assert.equal(carga.max_output_tokens, 1200);
+    assert.equal(carga.reasoning.effort, 'low');
     assert.equal(carga.input.length, 1);
     assert.equal(carga.input[0].role, 'user');
     assert.deepEqual(JSON.parse(carga.input[0].content), {
@@ -212,6 +215,16 @@ test('cierra antes de la renovación aunque queden reservas disponibles', () => 
   assert.equal(t.get().activo, false);
   errorSeguro(t.post());
   assert.equal(t.llamadas.length, 0);
+});
+
+test('la lectura que excede la salida se distingue de un límite del proveedor, sin reintentar', () => {
+  const t = entorno();
+  t.cuerpo = JSON.stringify({status:'incomplete',incomplete_details:{reason:'max_output_tokens'}});
+  assert.match(t.post({accion:'evaluar'}).error,/espacio disponible/);
+  t.status = 429;
+  assert.match(t.post({accion:'evaluar'}).error,/límite de uso/);
+  assert.equal(t.llamadas.length,2);
+  assert.equal(t.props.AGORA_RESERVAS,'2');
 });
 
 test('mantiene la conversación íntegra y caben los cinco modos sin llamadas adicionales', () => {

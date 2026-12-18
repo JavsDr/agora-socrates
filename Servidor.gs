@@ -92,7 +92,10 @@ function preparar_(d) {
     input = [{role:'user', content:JSON.stringify(datos)}];
   }
   if (d.recortado === true) instructions += ' Se omitieron turnos por extensión. Si falta una premisa o no sabes si mantiene una postura, confírmala antes de atribuírsela.';
-  return JSON.stringify({model:'gpt-6-luna', service_tier:'default', store:false, max_output_tokens:600, instructions, input});
+  // El máximo incluye el razonamiento y el texto visible. La reserva no cambia.
+  const lectura = d.accion === 'evaluar';
+  return JSON.stringify({model:'gpt-6-luna', service_tier:'default', store:false,
+    reasoning:{effort:lectura?'low':'medium'}, max_output_tokens:lectura?1200:1000, instructions, input});
 }
 
 function doPost(e) {
@@ -114,8 +117,11 @@ function doPost(e) {
       method:'post', contentType:'application/json', headers:{Authorization:'Bearer ' + r.clave},
       payload, followRedirects:false, muteHttpExceptions:true
     });
+    if (res.getResponseCode() === 429) return json_({error:'El proveedor alcanzó un límite de uso. Guarda tus notas e inténtalo más tarde.'});
     if (res.getResponseCode() !== 200) return json_(fallo);
     const doc = JSON.parse(res.getContentText());
+    if (doc.status === 'incomplete' && doc.incomplete_details && doc.incomplete_details.reason === 'max_output_tokens')
+      return json_({error:'La respuesta excedió el espacio disponible. Prueba con una intervención más breve o guarda tu cierre.'});
     if (doc.status !== 'completed' || !Array.isArray(doc.output)) return json_(fallo);
     const trozos = [];
     for (const x of doc.output) if (x.type === 'message' && x.role === 'assistant')
